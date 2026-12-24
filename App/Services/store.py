@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from pathlib import Path
 from typing import List
 
@@ -20,7 +22,19 @@ def read_incidents() -> List[Incident]:
 
 
 def write_incidents(items: List[Incident]) -> None:
-    INC_FILE.write_text(
-        json.dumps([item.model_dump() for item in items], indent=2),
-        encoding="utf-8",
-    )
+    """Atomically replace the JSON store so readers never observe a partial file."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps([item.model_dump(mode="json") for item in items], indent=2)
+    fd, temporary_path = tempfile.mkstemp(prefix="incidents-", suffix=".tmp", dir=DATA_DIR)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        Path(temporary_path).replace(INC_FILE)
+    except Exception:
+        try:
+            os.unlink(temporary_path)
+        except FileNotFoundError:
+            pass
+        raise
