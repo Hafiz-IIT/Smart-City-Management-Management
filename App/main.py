@@ -8,6 +8,11 @@ from App.API.predict import router as predict_router
 from App.API.stream import router as stream_router
 
 app = FastAPI(title="Smart City Twin")
+
+
+@app.get("/healthz", tags=["health"])
+def health_check():
+    return {"status": "ok"}
 app.include_router(incidents_router)
 app.include_router(predict_router)
 app.include_router(stream_router)
