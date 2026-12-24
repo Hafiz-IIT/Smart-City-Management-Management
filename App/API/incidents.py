@@ -10,6 +10,11 @@ from App.Services.store import read_incidents, write_incidents
 router = APIRouter(prefix="/api/incidents", tags=["incidents"])
 
 
+def valid_admin_token(candidate: str | None, expected: str | None = None) -> bool:
+    configured = os.environ.get("CITY_ADMIN_TOKEN", "") if expected is None else expected
+    return isinstance(candidate, str) and isinstance(configured, str) and len(configured) >= 32 and hmac.compare_digest(candidate, configured)
+
+
 def classify(desc: str) -> str:
     text = desc.lower()
     if re.search(r"(pothole|road|asphalt|crack)", text):
@@ -55,8 +60,7 @@ def update_item(
     payload: IncidentUpdate,
     x_admin_token: str | None = Header(default=None),
 ):
-    expected = os.environ.get("CITY_ADMIN_TOKEN", "")
-    if len(expected) < 32 or not isinstance(x_admin_token, str) or not hmac.compare_digest(x_admin_token, expected):
+    if not valid_admin_token(x_admin_token):
         raise HTTPException(status_code=401, detail="Valid admin token required")
     items = read_incidents()
     try:
