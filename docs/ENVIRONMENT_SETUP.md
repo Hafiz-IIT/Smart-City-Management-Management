@@ -18,8 +18,8 @@ pip install -r requirements.txt
 
 ## Admin API token
 
-Incident status and assignment changes require the `X-Admin-Token` request header.
-Configure `CITY_ADMIN_TOKEN` in the server process environment with a randomly
+Incident status and assignment changes require the `X-Admin-Key` request header.
+Configure `ADMIN_API_KEY` in the server process environment with a randomly
 generated secret of at least 32 characters. Do not commit the token or place it
 in browser-visible frontend code.
 
@@ -28,7 +28,7 @@ PowerShell example (current terminal only):
 ```powershell
 $bytes = New-Object byte[] 32
 [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-$env:CITY_ADMIN_TOKEN = [Convert]::ToBase64String($bytes)
+$env:ADMIN_API_KEY = [Convert]::ToBase64String($bytes)
 ```
 
 macOS/Linux example (current shell only):
