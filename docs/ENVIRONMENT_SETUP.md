@@ -34,7 +34,7 @@ $env:ADMIN_API_KEY = [Convert]::ToBase64String($bytes)
 macOS/Linux example (current shell only):
 
 ```bash
-export CITY_ADMIN_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+export ADMIN_API_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 ```
 
 Requests to `PATCH /api/incidents/{incident_id}` must include that header.
