@@ -1,13 +1,24 @@
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.templating import Jinja2Templates
 
 from App.API.incidents import router as incidents_router
 from App.API.predict import router as predict_router
 from App.API.stream import router as stream_router
+from App.Services.open_meteo_air_quality import fetch_air_quality
 
 app = FastAPI(title="Smart City Twin")
+
+
+@app.get("/api/air-quality", tags=["external-data"])
+def air_quality(latitude: float, longitude: float, forecast_days: int = 1):
+    try:
+        return fetch_air_quality(latitude, longitude, forecast_days=forecast_days)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Air-quality data source is unavailable or returned invalid data") from exc
 
 
 @app.get("/healthz", tags=["health"])
