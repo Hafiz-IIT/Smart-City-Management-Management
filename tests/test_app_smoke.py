@@ -9,9 +9,14 @@ class ApplicationSmokeTests(unittest.TestCase):
         paths = {route.path for route in app.routes}
         expected = {
             "/", "/incidents", "/admin",
-            "/api/incidents", "/api/predict", "/api/stream",
+            "/api/incidents", "/api/predict", "/api/stream", "/healthz",
         }
         self.assertTrue(expected.issubset(paths))
+
+    def test_health_endpoint_reports_ready(self):
+        from App.main import health_check
+
+        self.assertEqual(health_check(), {"status": "ok"})
 
     def test_admin_incident_updates_require_a_key(self):
         from App.API.incidents import update_item
