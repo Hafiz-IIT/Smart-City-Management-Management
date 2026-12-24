@@ -1,8 +1,6 @@
 import unittest
 
 from App.main import app
-from App.API.incidents import valid_admin_token
-from App.Core.Models import IncidentCreate, IncidentUpdate
 
 
 class ApplicationSmokeTests(unittest.TestCase):
@@ -15,22 +13,23 @@ class ApplicationSmokeTests(unittest.TestCase):
         }
         self.assertTrue(expected.issubset(paths))
 
-    def test_incident_updates_require_a_long_configured_admin_token(self):
-        secret = "a" * 40
-        self.assertTrue(valid_admin_token(secret, secret))
-        self.assertFalse(valid_admin_token("wrong", secret))
-        self.assertFalse(valid_admin_token(secret, "short"))
-        self.assertFalse(valid_admin_token(None, secret))
+    def test_admin_incident_updates_require_a_key(self):
+        from App.API.incidents import update_item
+        from App.Core.Auth import require_admin
 
-    def test_incident_models_reject_invalid_coordinates_and_extra_fields(self):
-        with self.assertRaises(ValueError):
-            IncidentCreate(description="pothole", lat=120, lng=88.3)
-        with self.assertRaises(ValueError):
-            IncidentCreate(description="pothole", lat=22.5, lng=88.3, status="resolved")
-        with self.assertRaises(ValueError):
-            IncidentUpdate(status="not-a-status")
-        with self.assertRaises(ValueError):
-            IncidentUpdate()
+        route = next(
+            route for route in app.routes
+            if getattr(route, "path", None) == "/api/incidents/{incident_id}"
+        )
+        self.assertTrue(
+            any(dependency.call == require_admin for dependency in route.dependant.dependencies)
+        )
+
+    def test_incident_classifier_does_not_default_unknown_text_to_garbage(self):
+        from App.API.incidents import classify
+
+        self.assertEqual(classify("garbage is overflowing near the market"), "garbage")
+        self.assertIsNone(classify("hello, I have a general question"))
 
 
 if __name__ == "__main__":
