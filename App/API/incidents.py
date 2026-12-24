@@ -1,4 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
+import hmac
+import os
 import re
 
 from App.Core.Models import Incident, IncidentCreate, IncidentUpdate
@@ -6,6 +8,11 @@ from App.Core.Utils import uid, now_ms, latlng_to_ward
 from App.Services.store import read_incidents, write_incidents
 
 router = APIRouter(prefix="/api/incidents", tags=["incidents"])
+
+
+def valid_admin_token(candidate: str | None, expected: str | None = None) -> bool:
+    configured = os.environ.get("CITY_ADMIN_TOKEN", "") if expected is None else expected
+    return isinstance(candidate, str) and isinstance(configured, str) and len(configured) >= 32 and hmac.compare_digest(candidate, configured)
 
 
 def classify(desc: str) -> str:
@@ -48,7 +55,13 @@ def create_item(payload: IncidentCreate):
 
 
 @router.patch("/{incident_id}", response_model=dict)
-def update_item(incident_id: str, payload: IncidentUpdate):
+def update_item(
+    incident_id: str,
+    payload: IncidentUpdate,
+    x_admin_token: str | None = Header(default=None),
+):
+    if not valid_admin_token(x_admin_token):
+        raise HTTPException(status_code=401, detail="Valid admin token required")
     items = read_incidents()
     try:
         idx = next(i for i, item in enumerate(items) if item.id == incident_id)

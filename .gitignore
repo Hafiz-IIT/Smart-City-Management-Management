@@ -8,3 +8,5 @@ __pycache__/
 .env.*
 app/data/incidents.json
 venv/
+
+App/data/incidents.json
