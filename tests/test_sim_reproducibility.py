@@ -1,6 +1,4 @@
 import unittest
-from dataclasses import asdict
-
 from App.Services.sim import (
     generate_sensor_batch, predict_bin_overflow, predict_traffic_hotspots,
 )
@@ -10,7 +8,7 @@ class SimulationReproducibilityTests(unittest.TestCase):
     def test_sensor_batches_are_reproducible_with_fixed_seed_and_timestamp(self):
         a = generate_sensor_batch(12, seed=42, now_ms=123456)
         b = generate_sensor_batch(12, seed=42, now_ms=123456)
-        self.assertEqual([asdict(row) for row in a], [asdict(row) for row in b])
+        self.assertEqual([row.model_dump() for row in a], [row.model_dump() for row in b])
         self.assertEqual(len(a), 12)
         self.assertTrue(all(row.ts == 123456 for row in a))
 
