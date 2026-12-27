@@ -53,6 +53,8 @@ class AirQualityAdapterTests(unittest.TestCase):
             result = fetch_air_quality(13.05, 80.25, forecast_days=2)
         self.assertEqual(result["source"], "Open-Meteo Air Quality API / CAMS model forecast")
         self.assertIn("https://air-quality-api.open-meteo.com/v1/air-quality?", mocked.call_args.args[0].full_url)
+        self.assertEqual(result["raw_response"], SAMPLE)
+        self.assertEqual(len(result["raw_response_sha256"]), 64)
 
 
 if __name__ == "__main__":
