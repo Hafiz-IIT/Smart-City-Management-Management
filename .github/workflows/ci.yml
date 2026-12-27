@@ -31,3 +31,14 @@ jobs:
           PY
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Capture replayable external forecast beside simulated stream
+        id: replay
+        run: python scripts/replay_external_vs_simulated.py
+      - name: Upload external-versus-simulated replay
+        if: steps.replay.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-city-external-vs-simulated-replay
+          path: results/external_vs_simulated_replay.json
+          if-no-files-found: error
+          retention-days: 30
