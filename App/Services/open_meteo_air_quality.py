@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from urllib.parse import urlencode
@@ -76,4 +77,8 @@ def fetch_air_quality(latitude: float, longitude: float, *, forecast_days: int =
         payload = json.loads(response.read().decode("utf-8"))
     if isinstance(payload, dict) and payload.get("error"):
         raise RuntimeError(f"Open-Meteo API error: {payload.get('reason', 'unknown')}")
-    return parse_response(payload, requested_latitude=lat, requested_longitude=lon)
+    result = parse_response(payload, requested_latitude=lat, requested_longitude=lon)
+    raw_bytes = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    result["raw_response"] = payload
+    result["raw_response_sha256"] = hashlib.sha256(raw_bytes).hexdigest()
+    return result
