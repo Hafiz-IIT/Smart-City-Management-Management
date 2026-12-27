@@ -51,3 +51,8 @@ Use the repository's application setup and demo-data tooling to run the existing
 The system is a software prototype. It is not a deployed municipal digital twin and does not claim live city infrastructure integration.
 
 Related: [Institutional Evidence Tracker](https://github.com/Hafiz-IIT/institutional-evidence-tracker) · [Traffic Incident Routing Lab](https://github.com/Hafiz-IIT/traffic-incident-routing-lab)
+
+
+## External forecast versus simulated stream
+
+CI captures a replayable Open-Meteo/CAMS hourly forecast payload, stores its raw-response SHA-256 and retrieval timestamp, and places it beside a deterministic synthetic sensor batch. The artifact labels each source separately. The synthetic AQI placeholder is not calibrated to US AQI, European AQI or PM2.5 and must not be compared numerically with the forecast.
