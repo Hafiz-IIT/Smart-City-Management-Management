@@ -33,7 +33,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Capture replayable external forecast beside simulated stream
         id: replay
-        run: python scripts/replay_external_vs_simulated.py
+        run: python -m scripts.replay_external_vs_simulated
       - name: Upload external-versus-simulated replay
         if: steps.replay.outcome == 'success'
         uses: actions/upload-artifact@v4
